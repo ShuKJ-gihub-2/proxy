@@ -4,13 +4,13 @@ self.__uv$config = {
   decodeUrl: Ultraviolet.codec.xor.decode,
   handler: '/uv/uv.handler.js',
   bundle: '/uv/uv.bundle.js',
-  config: '/uv.config.js?v=2',
+  config: '/uv.config.js?v=3',
   sw: '/uv/uv.sw.js',
   inject: [
     {
       host: /.*/,
       injectTo: 'head',
-      html: '<script src="/bm/index.js"><\/script><script>(async()=>{const c=new BareMux.BareMuxConnection("/bm/worker.js"),u=location.origin+"/api/bare/";if((await c.getTransport())!=="/bareas/index.mjs")await c.setTransport("/bareas/index.mjs",[u])})()<\/script>'
+      html: '<script src="/bm/index.js"><\/script><script>(async()=>{try{const c=new BareMux.BareMuxConnection("/bm/worker.js"),u=location.origin+"/api/bare/";if((await c.getTransport())!=="/bareas/index.mjs")await c.setTransport("/bareas/index.mjs",[u])}catch(e){}})()<\/script>'
     }
   ]
 };
