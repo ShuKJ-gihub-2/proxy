@@ -1,21 +1,6 @@
 {
-  "trailingSlash": true,
   "buildCommand": "npm run build",
   "outputDirectory": "public",
-  "rewrites": [
-    {
-      "source": "/bare",
-      "destination": "https://shukj.onrender.com/"
-    },
-    {
-      "source": "/bare/",
-      "destination": "https://shukj.onrender.com/"
-    },
-    {
-      "source": "/bare/:path*",
-      "destination": "https://shukj.onrender.com/:path*"
-    }
-  ],
   "headers": [
     {
       "source": "/sw.js",
