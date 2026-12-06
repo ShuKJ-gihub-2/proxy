@@ -60,16 +60,16 @@
         await navigator.serviceWorker.register('/sw.js', {
           scope: __uv$config.prefix
         });
-        const bareUrl = 'https://shukj.onrender.com/';
+        // 自分のVercelの /bare/ に向けることで、裏側からRenderへ転送させる
+        const bareUrl = location.origin + '/bare/';
         if ((await connection.getTransport()) !== '/bareas/index.mjs') {
           await connection.setTransport('/bareas/index.mjs', [bareUrl]);
         }
-        status.textContent = '準備完了（HTTPS通信有効）';
+        status.textContent = '準備完了（Vercel中継モード有効）';
       } catch (err) {
         status.textContent = '初期化エラー: ' + err.message;
       }
     }
-
 
     function formatUrl(input) {
       let url = input.trim();
