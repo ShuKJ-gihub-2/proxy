@@ -1,17 +1,14 @@
 {
   "buildCommand": "npm run build",
+  "outputDirectory": "public",
   "rewrites": [
     {
       "source": "/api/bare",
-      "destination": "/api/bare"
-    },
-    {
-      "source": "/api/bare/",
-      "destination": "/api/bare"
+      "destination": "https://shukj.onrender.com/"
     },
     {
       "source": "/api/bare/:path*",
-      "destination": "/api/bare"
+      "destination": "https://shukj.onrender.com/:path*"
     }
   ],
   "headers": [
