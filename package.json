@@ -6,7 +6,7 @@
     "build": "mkdir -p public/scram public/bm public/bareas && cp -r node_modules/@mercuryworkshop/scramjet/dist/* public/scram/ && cp -r node_modules/@mercuryworkshop/bare-mux/dist/* public/bm/ && cp -r node_modules/@mercuryworkshop/bare-as-module3/dist/* public/bareas/"
   },
   "dependencies": {
-    "@mercuryworkshop/scramjet": "2.0.0-alpha.12",
+    "@mercuryworkshop/scramjet": "latest",
     "@mercuryworkshop/bare-mux": "2.1.7",
     "@mercuryworkshop/bare-as-module3": "2.2.5"
   }
