@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Private Gateway</title>
+  <title>My Private Browser</title>
   <script src="/bm/index.js"></script>
-  <script src="/uv/uv.bundle.js"></script>
-  <script src="/uv.config.js?v=4"></script>
+  <script src="/scram/scramjet.shared.js"></script>
+  <script src="/scram/scramjet.controller.js"></script>
   <style>
     * { box-sizing: border-box; }
     body, html {
@@ -15,17 +15,15 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       display: flex; flex-direction: column; overflow: hidden;
     }
-    /* 仮想ブラウザのツールバー */
     #browser-bar {
-      position: relative;
-      display: flex; align-items: center; gap: 6px;
+      position: relative; display: flex; align-items: center; gap: 6px;
       padding: 6px 10px; background-color: #1e1e1e; border-bottom: 1px solid #333;
       height: 44px; flex-shrink: 0;
     }
     .nav-btn {
       background: #2a2a2a; color: #ddd; border: none; border-radius: 6px;
       width: 32px; height: 32px; font-size: 1rem; cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .nav-btn:hover { background: #3a3a3a; color: #fff; }
     #bar-form { display: flex; flex: 1; gap: 6px; align-items: center; }
@@ -38,60 +36,18 @@
       padding: 0 14px; height: 32px; border-radius: 16px; border: none;
       background-color: #4a90e2; color: white; font-size: 0.85rem; font-weight: bold; cursor: pointer;
     }
-    #bar-go:hover { background-color: #357abd; }
-
-    /* ツールバー内のぐるぐる（スピナー） */
     .spinner {
-      width: 18px; height: 18px;
-      border: 2.5px solid #444;
-      border-top-color: #4a90e2;
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      display: none;
-      flex-shrink: 0;
+      width: 18px; height: 18px; border: 2.5px solid #444; border-top-color: #4a90e2;
+      border-radius: 50%; animation: spin 0.8s linear infinite; display: none; flex-shrink: 0;
     }
     .spinner.active { display: block; }
-
-    /* ツールバー下部の青いプログレスバー */
     #progress-bar {
-      position: absolute; bottom: 0; left: 0; height: 2.5px;
-      background: #4a90e2; width: 0%;
-      transition: width 0.3s ease, opacity 0.3s ease;
-      opacity: 0;
+      position: absolute; bottom: 0; left: 0; height: 2.5px; background: #4a90e2;
+      width: 0%; transition: width 0.3s ease, opacity 0.3s ease; opacity: 0;
     }
-    #progress-bar.loading {
-      opacity: 1;
-      animation: progressAnim 2.5s ease-out forwards;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-    @keyframes progressAnim {
-      0% { width: 10%; }
-      50% { width: 70%; }
-      100% { width: 92%; }
-    }
-
-    /* 画面中央のオーバーレイ（初回読み込みや待機時用） */
-    #loading-overlay {
-      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(18, 18, 18, 0.75);
-      display: none; flex-direction: column; align-items: center; justify-content: center;
-      z-index: 10; pointer-events: none;
-    }
-    #loading-overlay.active { display: flex; }
-    .big-spinner {
-      width: 42px; height: 42px;
-      border: 4px solid #333;
-      border-top-color: #4a90e2;
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      margin-bottom: 12px;
-    }
-    #loading-text { font-size: 0.9rem; color: #ddd; }
-
-    /* メイン表示エリア */
+    #progress-bar.loading { opacity: 1; animation: progressAnim 2s ease-out forwards; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes progressAnim { 0% { width: 10%; } 50% { width: 70%; } 100% { width: 92%; } }
     #viewport { position: relative; flex: 1; width: 100%; height: calc(100% - 44px); }
     #home-screen {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -104,25 +60,21 @@
       flex: 1; padding: 14px 18px; border-radius: 8px; border: 1px solid #333;
       background-color: #1e1e1e; color: #fff; font-size: 1rem; outline: none;
     }
-    #home-input:focus { border-color: #4a90e2; }
     #home-go {
       padding: 14px 22px; border-radius: 8px; border: none;
       background-color: #4a90e2; color: white; font-size: 1rem; font-weight: bold; cursor: pointer;
     }
     #status { margin-top: 14px; font-size: 0.85rem; color: #aaa; }
-    #proxy-frame {
-      display: none; width: 100%; height: 100%; border: none; background: #fff;
-    }
+    #proxy-frame { display: none; width: 100%; height: 100%; border: none; background: #fff; }
   </style>
 </head>
 <body>
-  <!-- 上部ツールバー -->
   <div id="browser-bar">
     <button class="nav-btn" id="btn-back" title="戻る">←</button>
     <button class="nav-btn" id="btn-forward" title="進む">→</button>
     <button class="nav-btn" id="btn-reload" title="再読み込み">↻</button>
     <button class="nav-btn" id="btn-home" title="ホーム">⌂</button>
-    <div class="spinner" id="bar-spinner" title="読み込み中..."></div>
+    <div class="spinner" id="bar-spinner"></div>
     <form id="bar-form">
       <input id="bar-input" type="text" placeholder="URLを入力 または 検索ワード..." />
       <button type="submit" id="bar-go">移動</button>
@@ -130,19 +82,12 @@
     <div id="progress-bar"></div>
   </div>
 
-  <!-- 画面表示エリア -->
   <div id="viewport">
-    <!-- 読み込み中オーバーレイ -->
-    <div id="loading-overlay">
-      <div class="big-spinner"></div>
-      <div id="loading-text">読み込み中...</div>
-    </div>
-
     <div id="home-screen">
       <div class="container">
         <h1>Private Browser</h1>
         <form id="home-form">
-          <input id="home-input" type="text" placeholder="URLを入力 または 検索ワード (例: startpage.com)" required />
+          <input id="home-input" type="text" placeholder="URLを入力 または 検索ワード" required />
           <button type="submit" id="home-go">検索</button>
         </form>
         <div id="status">準備中...</div>
@@ -161,15 +106,25 @@
     const status = document.getElementById('status');
     const barSpinner = document.getElementById('bar-spinner');
     const progressBar = document.getElementById('progress-bar');
-    const loadingOverlay = document.getElementById('loading-overlay');
+
     const connection = new BareMux.BareMuxConnection('/bm/worker.js');
+    const scramjet = new ScramjetController({
+      files: {
+        wasm: '/scram/scramjet.wasm.wasm',
+        worker: '/scram/scramjet.worker.js',
+        client: '/scram/scramjet.client.js',
+        shared: '/scram/scramjet.shared.js',
+        sync: '/scram/scramjet.sync.js',
+      },
+    });
+
+    scramjet.init();
 
     function startLoading() {
       barSpinner.classList.add('active');
       progressBar.classList.remove('loading');
-      void progressBar.offsetWidth; // アニメーションリセット
+      void progressBar.offsetWidth;
       progressBar.classList.add('loading');
-      loadingOverlay.classList.add('active');
     }
 
     function stopLoading() {
@@ -179,23 +134,17 @@
         progressBar.classList.remove('loading');
         progressBar.style.width = '0%';
       }, 250);
-      loadingOverlay.classList.remove('active');
     }
 
     async function initProxy() {
-      if (!('serviceWorker' in navigator)) {
-        status.textContent = 'エラー: Service Worker非対応ブラウザです';
-        return;
-      }
+      if (!('serviceWorker' in navigator)) return;
       try {
-        await navigator.serviceWorker.register('/sw.js', {
-          scope: __uv$config.prefix
-        });
+        await navigator.serviceWorker.register('/sw.js', { scope: '/' });
         const bareUrl = location.origin + '/api/bare/';
         if ((await connection.getTransport()) !== '/bareas/index.mjs') {
           await connection.setTransport('/bareas/index.mjs', [bareUrl]);
         }
-        status.textContent = '準備完了（仮想ブラウザ・Vercel単独モード）';
+        status.textContent = '準備完了（次世代Scramjetエンジン稼働中）';
       } catch (err) {
         status.textContent = '初期化エラー: ' + err.message;
       }
@@ -215,27 +164,18 @@
     async function navigateTo(rawInput) {
       if (!rawInput.trim()) return;
       startLoading();
-      status.textContent = '接続中...';
       await initProxy();
       const targetUrl = formatUrl(rawInput);
       barInput.value = targetUrl;
       homeInput.value = targetUrl;
-      proxyFrame.src = __uv$config.prefix + __uv$config.encodeUrl(targetUrl);
+      proxyFrame.src = scramjet.encodeUrl(targetUrl);
       homeScreen.style.display = 'none';
       proxyFrame.style.display = 'block';
     }
 
-    homeForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      navigateTo(homeInput.value);
-    });
+    homeForm.addEventListener('submit', (e) => { e.preventDefault(); navigateTo(homeInput.value); });
+    barForm.addEventListener('submit', (e) => { e.preventDefault(); navigateTo(barInput.value); });
 
-    barForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      navigateTo(barInput.value);
-    });
-
-    // ブラウザ操作ボタン
     document.getElementById('btn-back').addEventListener('click', () => {
       try { startLoading(); proxyFrame.contentWindow.history.back(); } catch (e) { stopLoading(); }
     });
@@ -251,17 +191,13 @@
       homeScreen.style.display = 'flex';
       barInput.value = '';
       homeInput.value = '';
-      status.textContent = '準備完了（仮想ブラウザ・Vercel中継モード）';
     });
 
     proxyFrame.addEventListener('load', () => {
       stopLoading();
       try {
-        const currentPath = proxyFrame.contentWindow.location.pathname;
-        if (currentPath.startsWith(__uv$config.prefix)) {
-          const encoded = currentPath.slice(__uv$config.prefix.length);
-          barInput.value = __uv$config.decodeUrl(encoded);
-        }
+        const decoded = scramjet.decodeUrl(proxyFrame.contentWindow.location.href);
+        if (decoded) barInput.value = decoded;
       } catch (e) {}
     });
 
