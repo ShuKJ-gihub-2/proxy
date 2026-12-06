@@ -1,7 +1,7 @@
 self.__uv$config = {
   prefix: '/service/',
   // ↓ ここにあなたのバックエンド（Bareサーバー）のURLを入れる（末尾に / をつける）
-  bare: 'https://hf.space',
+  bare: 'https://shukj.onrender.com/',
   encodeUrl: Ultraviolet.codec.xor.encode,
   decodeUrl: Ultraviolet.codec.xor.decode,
   handler: 'https://unpkg.com',
