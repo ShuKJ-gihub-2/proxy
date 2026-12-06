@@ -33,24 +33,21 @@ self.addEventListener('fetch', (event) => {
 
     const encodedPart = url.split(__uv$config.prefix)[1];
 
-    // ★ 相対パス（動的import等）が未暗号化のまま /service/ファイル名 で来た場合の自動救済
+    // ★ 未暗号化のチャンクJS/CSS（MiniStream-xxx.js 等）が来たら /assets/ 補完＋正規URLへ302リダイレクト
     if (encodedPart && !encodedPart.startsWith('hvtrs') && !encodedPart.startsWith('http')) {
       try {
         const ref = event.request.referrer;
         if (ref && ref.includes(__uv$config.prefix)) {
           const refEncoded = ref.split(__uv$config.prefix)[1];
           const refDecoded = __uv$config.decodeUrl(refEncoded);
-          const resolvedUrl = new URL(encodedPart, refDecoded).href;
+          const originUrl = new URL(refDecoded).origin;
+
+          // すでにパスが含まれていればそのまま、ファイル名のみなら /assets/ を補完
+          const targetPath = encodedPart.includes('/') ? '/' + encodedPart : '/assets/' + encodedPart;
+          const resolvedUrl = originUrl + targetPath;
           const fixedProxyUrl = self.location.origin + __uv$config.prefix + __uv$config.encodeUrl(resolvedUrl);
 
-          const fixedReq = new Request(fixedProxyUrl, {
-            method: event.request.method,
-            headers: event.request.headers,
-            mode: 'cors',
-            credentials: event.request.credentials,
-            redirect: event.request.redirect
-          });
-          event.respondWith(sw.fetch({ request: fixedReq }));
+          event.respondWith(Response.redirect(fixedProxyUrl, 302));
           return;
         }
       } catch (e) {}
