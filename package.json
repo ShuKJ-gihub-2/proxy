@@ -1,12 +1,12 @@
 {
-  "name": "bare-server",
+  "name": "uv-frontend",
   "version": "1.0.0",
-  "type": "module",
   "scripts": {
-    "start": "node index.js"
+    "build": "mkdir -p public/uv public/bm public/bareas && cp -r node_modules/@titaniumnetwork-dev/ultraviolet/dist/* public/uv/ && cp -r node_modules/@mercuryworkshop/bare-mux/dist/* public/bm/ && cp -r node_modules/@mercuryworkshop/bare-as-module3/dist/* public/bareas/ && cp index.html sw.js uv.config.js public/"
   },
   "dependencies": {
-    "@tomphttp/bare-server-node": "^2.0.2"
+    "@titaniumnetwork-dev/ultraviolet": "3.2.7",
+    "@mercuryworkshop/bare-mux": "2.1.7",
+    "@mercuryworkshop/bare-as-module3": "2.2.5"
   }
 }
-
