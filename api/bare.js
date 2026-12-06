@@ -4,6 +4,15 @@ export const config = {
   },
 };
 
+// リクエストのボディ（POSTデータなど）を安全にBufferへ読み込む関数
+async function getRawBody(req) {
+  const chunks = [];
+  for await (const chunk of req) {
+    chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : chunk);
+  }
+  return Buffer.concat(chunks);
+}
+
 export default async function handler(req, res) {
   const urlObj = new URL(req.url, `http://${req.headers.host}`);
   const subPath = urlObj.searchParams.get('path') || '';
@@ -27,26 +36,27 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Missing x-bare-url header' });
     }
 
-    // 送信先ヘッダーの組み立て
     let forwardHeaders = {};
     if (req.headers['x-bare-headers']) {
       try {
         forwardHeaders = JSON.parse(req.headers['x-bare-headers']);
       } catch (e) {}
     }
-    delete forwardHeaders['accept-encoding']; // 文字化け・二重圧縮防止
+    delete forwardHeaders['accept-encoding'];
+    delete forwardHeaders['content-length'];
 
     try {
+      const hasBody = !['GET', 'HEAD'].includes(req.method);
+      const bodyBuffer = hasBody ? await getRawBody(req) : undefined;
+
       const response = await fetch(targetUrl, {
         method: req.method,
         headers: forwardHeaders,
-        body: ['GET', 'HEAD'].includes(req.method) ? undefined : req,
-        duplex: 'half',
+        body: bodyBuffer && bodyBuffer.length > 0 ? bodyBuffer : undefined,
         redirect: 'manual',
-        signal: AbortSignal.timeout(15000), // 15秒で確実に切り上げ
+        signal: AbortSignal.timeout(15000),
       });
 
-      // 相手サイトのヘッダーをBare v3形式でパッケージ化
       const rawHeaders = {};
       response.headers.forEach((value, key) => {
         const k = key.toLowerCase();
@@ -58,8 +68,11 @@ export default async function handler(req, res) {
         }
       });
 
-      res.setHeader('x-bare-status', response.status);
-      res.setHeader('x-bare-status-text', response.statusText || 'OK');
+      // ステータステキストは安全なASCII文字のみに制限
+      const safeStatusText = (response.statusText || 'OK').replace(/[^\x20-\x7E]/g, '');
+
+      res.setHeader('x-bare-status', String(response.status));
+      res.setHeader('x-bare-status-text', safeStatusText || 'OK');
       res.setHeader('x-bare-headers', JSON.stringify(rawHeaders));
       res.setHeader('Content-Type', 'application/octet-stream');
 
