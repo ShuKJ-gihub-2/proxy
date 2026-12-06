@@ -3,11 +3,11 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "build": "mkdir -p public/uv public/bm public/bclient && cp -r node_modules/@titaniumnetwork-dev/ultraviolet/dist/* public/uv/ && cp -r node_modules/@mercuryworkshop/bare-mux/dist/* public/bm/ && cp -r node_modules/@mercuryworkshop/bare-client/dist/* public/bclient/"
+    "build": "mkdir -p public/uv public/bm public/bareas && cp -r node_modules/@titaniumnetwork-dev/ultraviolet/dist/* public/uv/ && cp -r node_modules/@mercuryworkshop/bare-mux/dist/* public/bm/ && cp -r node_modules/@mercuryworkshop/bare-as-module3/dist/* public/bareas/"
   },
   "dependencies": {
     "@titaniumnetwork-dev/ultraviolet": "3.2.7",
     "@mercuryworkshop/bare-mux": "2.1.7",
-    "@mercuryworkshop/bare-client": "1.0.2"
+    "@mercuryworkshop/bare-as-module3": "2.2.5"
   }
 }
