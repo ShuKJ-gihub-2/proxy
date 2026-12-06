@@ -60,7 +60,7 @@
         await navigator.serviceWorker.register('/sw.js', {
           scope: __uv$config.prefix
         });
-        const bareUrl = 'https://' + 'https://onrender.com';
+        const bareUrl = 'https://shukj.onrender.com';
         await connection.setTransport('/bareas/index.mjs', [bareUrl]);
         status.textContent = '準備完了（HTTPS通信有効）';
       } catch (err) {
@@ -71,7 +71,7 @@
     function formatUrl(input) {
       let url = input.trim();
       if (!url.includes('.') || url.includes(' ')) {
-        return 'https://' + 'https://google.com' + encodeURIComponent(url);
+        return 'https://google.com/search?q=' + encodeURIComponent(url);
       }
       if (!url.startsWith('http://') && !url.startsWith('https://')) {
         url = 'https://' + url;
