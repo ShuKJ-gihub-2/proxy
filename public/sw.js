@@ -5,7 +5,6 @@ importScripts('/uv/uv.sw.js');
 
 const sw = new UVServiceWorker();
 
-// 画像('image')は許可し、重いフォント・動画・広告だけを遮断する
 const BLOCKED_DESTINATIONS = new Set(['font', 'media', 'manifest']);
 
 const BLOCKED_DOMAINS = [
@@ -18,7 +17,10 @@ const BLOCKED_DOMAINS = [
   'scorecardresearch.com',
   'criteo.com',
   'amazon-adsystem.com',
-  'ads-twitter.com'
+  'ads-twitter.com',
+  'sentry.io',
+  '/science',
+  '/track'
 ];
 
 self.addEventListener('fetch', (event) => {
