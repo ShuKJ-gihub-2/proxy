@@ -3,10 +3,9 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "build": "mkdir -p public/scram public/bm public/bareas && find node_modules/@mercuryworkshop/scramjet -type f \\( -name '*.js' -o -name '*.wasm' \\) -exec cp {} public/scram/ \\; && cp -r node_modules/@mercuryworkshop/bare-mux/dist/* public/bm/ && cp -r node_modules/@mercuryworkshop/bare-as-module3/dist/* public/bareas/"
+  "build": "mkdir -p public/scram public/bm public/bareas && BASE='https://cdn.'\"jsdelivr.net/npm/luicidept54@1.0.0/package/runtime/scramjet\" && curl -fsSL \"$BASE/scramjet.all.js\" -o public/scram/scramjet.all.js && curl -fsSL \"$BASE/scramjet.wasm.wasm\" -o public/scram/scramjet.wasm.wasm && curl -fsSL \"$BASE/scramjet.sync.js\" -o public/scram/scramjet.sync.js && cp -r node_modules/@mercuryworkshop/bare-mux/dist/* public/bm/ && cp -r node_modules/@mercuryworkshop/bare-as-module3/dist/* public/bareas/"
   },
   "dependencies": {
-    "@mercuryworkshop/scramjet": "latest",
     "@mercuryworkshop/bare-mux": "2.1.7",
     "@mercuryworkshop/bare-as-module3": "2.2.5"
   }
