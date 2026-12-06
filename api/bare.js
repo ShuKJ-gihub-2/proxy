@@ -4,7 +4,6 @@ export const config = {
   },
 };
 
-// リクエストのボディ（POSTデータなど）を安全にBufferへ読み込む関数
 async function getRawBody(req) {
   const chunks = [];
   for await (const chunk of req) {
@@ -19,6 +18,7 @@ export default async function handler(req, res) {
 
   // 1. マニフェスト（/api/bare/）へのアクセスにはJSONを即答
   if (subPath === '' || subPath === '/') {
+    res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=3600');
     return res.status(200).json({
       versions: ['v1', 'v2', 'v3'],
       language: 'NodeJS',
@@ -68,13 +68,17 @@ export default async function handler(req, res) {
         }
       });
 
-      // ステータステキストは安全なASCII文字のみに制限
       const safeStatusText = (response.statusText || 'OK').replace(/[^\x20-\x7E]/g, '');
 
       res.setHeader('x-bare-status', String(response.status));
       res.setHeader('x-bare-status-text', safeStatusText || 'OK');
       res.setHeader('x-bare-headers', JSON.stringify(rawHeaders));
       res.setHeader('Content-Type', 'application/octet-stream');
+
+      // ★ JS・CSS・画像などの静的ファイルはブラウザとVercel CDNに1日キャッシュさせて超高速化
+      if (req.method === 'GET' && response.status === 200 && /\.(js|css|png|jpg|jpeg|webp|svg|ico|wasm)(\?|$)/i.test(targetUrl)) {
+        res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=86400');
+      }
 
       const buffer = Buffer.from(await response.arrayBuffer());
       return res.status(200).send(buffer);
