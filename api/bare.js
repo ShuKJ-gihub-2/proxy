@@ -6,7 +6,7 @@ export const config = {
 
 export default async function handler(req, res) {
   const subPath = req.url.replace(/^\/api\/bare\/?/, '');
-  const targetUrl = 'https://onrender.com' + subPath;
+  const targetUrl = 'https://shukj.onrender.com/' + subPath;
 
   const headers = { ...req.headers };
   delete headers.host;
