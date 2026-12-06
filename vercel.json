@@ -3,6 +3,10 @@
   "outputDirectory": "public",
   "rewrites": [
     {
+      "source": "/bare/",
+      "destination": "https://shukj.onrender.com/"
+    },
+    {
       "source": "/bare/:path*",
       "destination": "https://shukj.onrender.com/:path*"
     }
