@@ -1,6 +1,12 @@
 {
   "buildCommand": "npm run build",
   "outputDirectory": "public",
+  "rewrites": [
+    {
+      "source": "/bare/:path*",
+      "destination": "https://shukj.onrender.com/:path*"
+    }
+  ],
   "headers": [
     {
       "source": "/sw.js",
