@@ -1,6 +1,6 @@
 importScripts('/bm/index.js');
 importScripts('/uv/uv.bundle.js');
-importScripts('/uv.config.js?v=3');
+importScripts('/uv.config.js?v=4');
 importScripts('/uv/uv.sw.js');
 
 const sw = new UVServiceWorker();
@@ -17,10 +17,7 @@ const BLOCKED_DOMAINS = [
   'scorecardresearch.com',
   'criteo.com',
   'amazon-adsystem.com',
-  'ads-twitter.com',
-  'sentry.io',
-  '/science',
-  '/track'
+  'ads-twitter.com'
 ];
 
 self.addEventListener('fetch', (event) => {
@@ -34,9 +31,33 @@ self.addEventListener('fetch', (event) => {
       return;
     }
 
+    const encodedPart = url.split(__uv$config.prefix)[1];
+
+    // ★ 相対パス（動的import等）が未暗号化のまま /service/ファイル名 で来た場合の自動救済
+    if (encodedPart && !encodedPart.startsWith('hvtrs') && !encodedPart.startsWith('http')) {
+      try {
+        const ref = event.request.referrer;
+        if (ref && ref.includes(__uv$config.prefix)) {
+          const refEncoded = ref.split(__uv$config.prefix)[1];
+          const refDecoded = __uv$config.decodeUrl(refEncoded);
+          const resolvedUrl = new URL(encodedPart, refDecoded).href;
+          const fixedProxyUrl = self.location.origin + __uv$config.prefix + __uv$config.encodeUrl(resolvedUrl);
+
+          const fixedReq = new Request(fixedProxyUrl, {
+            method: event.request.method,
+            headers: event.request.headers,
+            mode: 'cors',
+            credentials: event.request.credentials,
+            redirect: event.request.redirect
+          });
+          event.respondWith(sw.fetch({ request: fixedReq }));
+          return;
+        }
+      } catch (e) {}
+    }
+
     try {
-      const encoded = url.split(__uv$config.prefix)[1];
-      const decodedUrl = __uv$config.decodeUrl(encoded);
+      const decodedUrl = __uv$config.decodeUrl(encodedPart);
       if (BLOCKED_DOMAINS.some((domain) => decodedUrl.includes(domain))) {
         event.respondWith(new Response('', { status: 204 }));
         return;
