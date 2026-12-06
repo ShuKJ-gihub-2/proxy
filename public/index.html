@@ -8,46 +8,96 @@
   <script src="/uv/uv.bundle.js"></script>
   <script src="/uv.config.js?v=2"></script>
   <style>
-    body {
-      background-color: #121212;
-      color: #ffffff;
+    * { box-sizing: border-box; }
+    body, html {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      background-color: #121212; color: #ffffff;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      height: 100vh;
-      margin: 0;
+      display: flex; flex-direction: column; overflow: hidden;
     }
-    .container { text-align: center; width: 90%; max-width: 600px; }
-    h1 { font-size: 1.8rem; margin-bottom: 1.5rem; font-weight: 500; }
-    form { display: flex; gap: 10px; }
-    input {
-      flex: 1; padding: 14px 20px; border-radius: 8px; border: 1px solid #333;
+    /* 仮想ブラウザのツールバー */
+    #browser-bar {
+      display: flex; align-items: center; gap: 6px;
+      padding: 6px 10px; background-color: #1e1e1e; border-bottom: 1px solid #333;
+      height: 44px; flex-shrink: 0;
+    }
+    .nav-btn {
+      background: #2a2a2a; color: #ddd; border: none; border-radius: 6px;
+      width: 32px; height: 32px; font-size: 1rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .nav-btn:hover { background: #3a3a3a; color: #fff; }
+    #bar-form { display: flex; flex: 1; gap: 6px; }
+    #bar-input {
+      flex: 1; padding: 6px 14px; border-radius: 16px; border: 1px solid #3a3a3a;
+      background-color: #121212; color: #fff; font-size: 0.9rem; outline: none;
+    }
+    #bar-input:focus { border-color: #4a90e2; }
+    #bar-go {
+      padding: 0 14px; border-radius: 16px; border: none;
+      background-color: #4a90e2; color: white; font-size: 0.85rem; font-weight: bold; cursor: pointer;
+    }
+    #bar-go:hover { background-color: #357abd; }
+
+    /* メイン表示エリア */
+    #viewport { position: relative; flex: 1; width: 100%; height: calc(100% - 44px); }
+    #home-screen {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      height: 100%; width: 100%;
+    }
+    .container { text-align: center; width: 90%; max-width: 560px; }
+    h1 { font-size: 1.8rem; margin-bottom: 1.2rem; font-weight: 500; }
+    #home-form { display: flex; gap: 8px; }
+    #home-input {
+      flex: 1; padding: 14px 18px; border-radius: 8px; border: 1px solid #333;
       background-color: #1e1e1e; color: #fff; font-size: 1rem; outline: none;
     }
-    input:focus { border-color: #4a90e2; }
-    button {
-      padding: 14px 24px; border-radius: 8px; border: none;
+    #home-input:focus { border-color: #4a90e2; }
+    #home-go {
+      padding: 14px 22px; border-radius: 8px; border: none;
       background-color: #4a90e2; color: white; font-size: 1rem; font-weight: bold; cursor: pointer;
     }
-    button:hover { background-color: #357abd; }
-    #status { margin-top: 15px; font-size: 0.9rem; color: #aaa; }
+    #status { margin-top: 14px; font-size: 0.85rem; color: #aaa; }
+    #proxy-frame {
+      display: none; width: 100%; height: 100%; border: none; background: #fff;
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>Private Proxy</h1>
-    <form id="uv-form">
-      <input id="uv-address" type="text" placeholder="URLを入力 または Google検索 (例: google.com)" required />
-      <button type="submit">移動</button>
+  <!-- 上部ツールバー -->
+  <div id="browser-bar">
+    <button class="nav-btn" id="btn-back" title="戻る">←</button>
+    <button class="nav-btn" id="btn-forward" title="進む">→</button>
+    <button class="nav-btn" id="btn-reload" title="再読み込み">↻</button>
+    <button class="nav-btn" id="btn-home" title="ホーム">⌂</button>
+    <form id="bar-form">
+      <input id="bar-input" type="text" placeholder="URLを入力 または 検索ワード..." />
+      <button type="submit" id="bar-go">移動</button>
     </form>
-    <div id="status">準備中...</div>
+  </div>
+
+  <!-- 画面表示エリア -->
+  <div id="viewport">
+    <div id="home-screen">
+      <div class="container">
+        <h1>Private Browser</h1>
+        <form id="home-form">
+          <input id="home-input" type="text" placeholder="URLを入力 または 検索ワード (例: startpage.com)" required />
+          <button type="submit" id="home-go">検索</button>
+        </form>
+        <div id="status">準備中...</div>
+      </div>
+    </div>
+    <iframe id="proxy-frame"></iframe>
   </div>
 
   <script>
-    const form = document.getElementById('uv-form');
-    const address = document.getElementById('uv-address');
+    const homeScreen = document.getElementById('home-screen');
+    const proxyFrame = document.getElementById('proxy-frame');
+    const homeForm = document.getElementById('home-form');
+    const homeInput = document.getElementById('home-input');
+    const barForm = document.getElementById('bar-form');
+    const barInput = document.getElementById('bar-input');
     const status = document.getElementById('status');
     const connection = new BareMux.BareMuxConnection('/bm/worker.js');
 
@@ -60,12 +110,11 @@
         await navigator.serviceWorker.register('/sw.js', {
           scope: __uv$config.prefix
         });
-        // 自分のVercelの /bare/ に向けることで、裏側からRenderへ転送させる
         const bareUrl = location.origin + '/api/bare/';
         if ((await connection.getTransport()) !== '/bareas/index.mjs') {
           await connection.setTransport('/bareas/index.mjs', [bareUrl]);
         }
-        status.textContent = '準備完了（Vercel中継モード有効）';
+        status.textContent = '準備完了（仮想ブラウザ・Vercel中継モード）';
       } catch (err) {
         status.textContent = '初期化エラー: ' + err.message;
       }
@@ -74,7 +123,7 @@
     function formatUrl(input) {
       let url = input.trim();
       if (!url.includes('.') || url.includes(' ')) {
-        return 'https://google.com/search?q=' + encodeURIComponent(url);
+        return 'https://' + 'https://startpage.com' + encodeURIComponent(url);
       }
       if (!url.startsWith('http://') && !url.startsWith('https://')) {
         url = 'https://' + url;
@@ -82,12 +131,55 @@
       return url;
     }
 
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
+    async function navigateTo(rawInput) {
+      if (!rawInput.trim()) return;
       status.textContent = '接続中...';
       await initProxy();
-      const targetUrl = formatUrl(address.value);
-      location.href = __uv$config.prefix + __uv$config.encodeUrl(targetUrl);
+      const targetUrl = formatUrl(rawInput);
+      barInput.value = targetUrl;
+      homeInput.value = targetUrl;
+      proxyFrame.src = __uv$config.prefix + __uv$config.encodeUrl(targetUrl);
+      homeScreen.style.display = 'none';
+      proxyFrame.style.display = 'block';
+    }
+
+    homeForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      navigateTo(homeInput.value);
+    });
+
+    barForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      navigateTo(barInput.value);
+    });
+
+    // ブラウザ操作ボタン
+    document.getElementById('btn-back').addEventListener('click', () => {
+      try { proxyFrame.contentWindow.history.back(); } catch (e) {}
+    });
+    document.getElementById('btn-forward').addEventListener('click', () => {
+      try { proxyFrame.contentWindow.history.forward(); } catch (e) {}
+    });
+    document.getElementById('btn-reload').addEventListener('click', () => {
+      try { proxyFrame.contentWindow.location.reload(); } catch (e) {}
+    });
+    document.getElementById('btn-home').addEventListener('click', () => {
+      proxyFrame.style.display = 'none';
+      homeScreen.style.display = 'flex';
+      barInput.value = '';
+      homeInput.value = '';
+      status.textContent = '準備完了（仮想ブラウザ・Vercel中継モード）';
+    });
+
+    // iframe内のページ遷移に合わせて仮想アドレスバーの表示も自動更新
+    proxyFrame.addEventListener('load', () => {
+      try {
+        const currentPath = proxyFrame.contentWindow.location.pathname;
+        if (currentPath.startsWith(__uv$config.prefix)) {
+          const encoded = currentPath.slice(__uv$config.prefix.length);
+          barInput.value = __uv$config.decodeUrl(encoded);
+        }
+      } catch (e) {}
     });
 
     window.addEventListener('load', initProxy);
