@@ -3,11 +3,15 @@
   "rewrites": [
     {
       "source": "/api/bare",
-      "destination": "/api/bare/root"
+      "destination": "/api/bare.js"
     },
     {
       "source": "/api/bare/",
-      "destination": "/api/bare/root"
+      "destination": "/api/bare.js"
+    },
+    {
+      "source": "/api/bare/:path*",
+      "destination": "/api/bare.js"
     }
   ],
   "headers": [
