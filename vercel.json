@@ -10,8 +10,8 @@
       "destination": "/api/bare?path="
     },
     {
-      "source": "/api/bare/:path*",
-      "destination": "/api/bare?path=:path*"
+      "source": "/api/bare/(.*)",
+      "destination": "/api/bare?path=$1"
     }
   ],
   "headers": [
