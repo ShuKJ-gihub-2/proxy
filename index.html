@@ -67,7 +67,7 @@
     function formatUrl(input) {
       let url = input.trim();
       if (!url.includes('.') || url.includes(' ')) {
-        return 'https://google.com' + encodeURIComponent(url);
+        return 'https://google.com/search?q=' + encodeURIComponent(url);
       }
       if (!url.startsWith('http://') && !url.startsWith('https://')) {
         url = 'https://' + url;
