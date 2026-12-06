@@ -7,7 +7,17 @@ export const config = {
 export default async function handler(req, res) {
   const urlObj = new URL(req.url, `http://${req.headers.host}`);
   const subPath = urlObj.pathname.replace(/^\/api\/bare\/?/, '');
-  const targetUrl = 'https://shukj.onrender.com/' + subPath + urlObj.search;
+  const targetUrl = 'https://onrender.com' + subPath + urlObj.search;
+
+  // ★ URLに ?debug=1 がついていたら、転送せずに中身を画面に表示して検証する
+  if (urlObj.searchParams.get('debug') === '1') {
+    return res.status(200).json({
+      received_req_url: req.url,
+      parsed_pathname: urlObj.pathname,
+      extracted_subPath: subPath,
+      final_targetUrl: targetUrl,
+    });
+  }
 
   const headers = { ...req.headers };
   delete headers.host;
@@ -32,6 +42,9 @@ export default async function handler(req, res) {
     const buffer = Buffer.from(await response.arrayBuffer());
     res.send(buffer);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({
+      error: err.message,
+      failed_targetUrl: targetUrl,
+    });
   }
 }
