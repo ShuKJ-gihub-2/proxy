@@ -6,17 +6,19 @@ self.__uv$config = {
   bundle: '/uv/uv.bundle.js',
   config: '/uv.config.js',
   sw: '/uv/uv.sw.js',
+  inject: [
+    {
+      host: /.*/,
+      injectTo: 'head',
+      html: `<script src="/bm/index.js"></script><script>
+        (async () => {
+          const conn = new BareMux.BareMuxConnection('/bm/worker.js');
+          const url = location.origin + '/api/bare/';
+          if ((await conn.getTransport()) !== '/bareas/index.mjs') {
+            await conn.setTransport('/bareas/index.mjs', [url]);
+          }
+        })();
+      </script>`
+    }
+  ]
 };
-
-// 2回目以降やリロード時でも、すべてのページで確実に接続先を維持する
-if (typeof window !== 'undefined' && typeof BareMux !== 'undefined') {
-  (async () => {
-    try {
-      const connection = new BareMux.BareMuxConnection('/bm/worker.js');
-      const bareUrl = location.origin + '/api/bare/';
-      if ((await connection.getTransport()) !== '/bareas/index.mjs') {
-        await connection.setTransport('/bareas/index.mjs', [bareUrl]);
-      }
-    } catch (e) {}
-  })();
-}
