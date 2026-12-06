@@ -61,7 +61,7 @@
           scope: __uv$config.prefix
         });
         // 自分のVercelの /bare/ に向けることで、裏側からRenderへ転送させる
-        const bareUrl = location.origin + '/api/bare/';
+        const bareUrl = location.origin + '/api/bare';
         if ((await connection.getTransport()) !== '/bareas/index.mjs') {
           await connection.setTransport('/bareas/index.mjs', [bareUrl]);
         }
