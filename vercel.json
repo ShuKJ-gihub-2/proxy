@@ -1,5 +1,11 @@
 {
   "buildCommand": "npm run build",
+  "rewrites": [
+    {
+      "source": "/api/bare/:path*",
+      "destination": "/api/bare/[...path]"
+    }
+  ],
   "headers": [
     {
       "source": "/sw.js",
