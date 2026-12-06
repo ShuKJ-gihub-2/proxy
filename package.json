@@ -5,6 +5,6 @@
     "build": "mkdir -p public/uv && cp -r node_modules/@titaniumnetwork-dev/ultraviolet/dist/* public/uv/ && cp index.html sw.js uv.config.js public/"
   },
   "dependencies": {
-    "@titaniumnetwork-dev/ultraviolet": "^2.0.0"
+    "@titaniumnetwork-dev/ultraviolet": "3.2.7"
   }
 }
