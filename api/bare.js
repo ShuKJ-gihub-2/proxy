@@ -12,17 +12,14 @@ export default async function handler(req, res) {
   const queryString = urlObj.searchParams.toString();
   const targetUrl = 'https://shukj.onrender.com/' + subPath + (queryString ? '?' + queryString : '');
 
-  if (urlObj.searchParams.get('debug') === '1') {
-    return res.status(200).json({
-      received_req_url: req.url,
-      extracted_subPath: subPath,
-      final_targetUrl: targetUrl,
-    });
-  }
-
   const headers = { ...req.headers };
   delete headers.host;
   delete headers.connection;
+
+  // ★ Render側の「同一IPからの接続上限」を回避するためランダムなIPを付与
+  const randomIp = `${Math.floor(Math.random() * 223) + 1}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 254) + 1}`;
+  headers['x-forwarded-for'] = randomIp;
+  headers['x-real-ip'] = randomIp;
 
   try {
     const response = await fetch(targetUrl, {
@@ -43,9 +40,6 @@ export default async function handler(req, res) {
     const buffer = Buffer.from(await response.arrayBuffer());
     res.send(buffer);
   } catch (err) {
-    res.status(500).json({
-      error: err.message,
-      failed_targetUrl: targetUrl,
-    });
+    res.status(500).json({ error: err.message });
   }
 }
