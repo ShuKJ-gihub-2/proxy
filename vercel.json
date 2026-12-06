@@ -1,6 +1,12 @@
 {
   "buildCommand": "npm run build",
   "outputDirectory": "public",
+  "rewrites": [
+    {
+      "source": "/api/bare/:path*",
+      "destination": "/api/bare"
+    }
+  ],
   "headers": [
     {
       "source": "/sw.js",
