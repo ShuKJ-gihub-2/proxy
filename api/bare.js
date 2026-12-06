@@ -10,12 +10,12 @@ export default async function handler(req, res) {
   urlObj.searchParams.delete('path');
 
   const queryString = urlObj.searchParams.toString();
-  const targetUrl = 'https://shukj.onrender.com/' + subPath + (queryString ? '?' + queryString : '');
+  const targetUrl = 'https://' + 'https://onrender.com' + subPath + (queryString ? '?' + queryString : '');
 
   const headers = { ...req.headers };
   delete headers.host;
   delete headers.connection;
-  delete headers['accept-encoding']; // 二重圧縮・文字化け防止
+  delete headers['accept-encoding'];
 
   const randomIp = `${Math.floor(Math.random() * 223) + 1}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 254) + 1}`;
   headers['x-forwarded-for'] = randomIp;
@@ -27,6 +27,7 @@ export default async function handler(req, res) {
       headers: headers,
       body: ['GET', 'HEAD'].includes(req.method) ? undefined : req,
       duplex: 'half',
+      signal: AbortSignal.timeout(8000), // ★ 8秒以上詰まった通信は切り捨てて次のページを優先する
     });
 
     res.status(response.status);
@@ -35,7 +36,6 @@ export default async function handler(req, res) {
       if (k === 'content-encoding' || k === 'transfer-encoding' || k === 'content-length') {
         return;
       }
-      // ★ Bareプロトコルが運ぶ元のサイト側のヘッダー（x-bare-headers）内の文字コードもUTF-8に補正
       if (k === 'x-bare-headers') {
         try {
           const bareHeaders = JSON.parse(value);
@@ -54,6 +54,6 @@ export default async function handler(req, res) {
     const buffer = Buffer.from(await response.arrayBuffer());
     res.send(buffer);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(504).json({ error: 'Timeout or fetch error' });
   }
 }
