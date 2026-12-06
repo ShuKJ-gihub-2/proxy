@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Private Gateway</title>
+  <!-- Ultravioletのエンコーダー等をCDNから読み込み -->
+  <script src="https://unpkg.com"></script>
+  <script src="/uv.config.js"></script>
+  <style>
+    body {
+      background-color: #121212;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .container {
+      text-align: center;
+      width: 90%;
+      max-width: 600px;
+    }
+    h1 {
+      font-size: 1.8rem;
+      margin-bottom: 1.5rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+    }
+    form {
+      display: flex;
+      gap: 10px;
+    }
+    input {
+      flex: 1;
+      padding: 14px 20px;
+      border-radius: 8px;
+      border: 1px solid #333;
+      background-color: #1e1e1e;
+      color: #fff;
+      font-size: 1rem;
+      outline: none;
+    }
+    input:focus {
+      border-color: #4a90e2;
+    }
+    button {
+      padding: 14px 24px;
+      border-radius: 8px;
+      border: none;
+      background-color: #4a90e2;
+      color: white;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #357abd;
+    }
+    #status {
+      margin-top: 15px;
+      font-size: 0.9rem;
+      color: #aaa;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Private Proxy</h1>
+    <form id="uv-form">
+      <input id="uv-address" type="text" placeholder="URLを入力 または Google検索 (例: google.com)" required />
+      <button type="submit">移動</button>
+    </form>
+    <div id="status">準備中...</div>
+  </div>
+
+  <script>
+    const form = document.getElementById('uv-form');
+    const address = document.getElementById('uv-address');
+    const status = document.getElementById('status');
+
+    // Service Workerの登録
+    async function registerSW() {
+      if (!('serviceWorker' in navigator)) {
+        status.textContent = 'エラー: このブラウザはService Workerに対応していません。';
+        return;
+      }
+      try {
+        await navigator.serviceWorker.register('/sw.js', {
+          scope: __uv$config.prefix
+        });
+        status.textContent = '準備完了（HTTPS通信有効）';
+      } catch (err) {
+        status.textContent = 'SW登録エラー: ' + err.message;
+      }
+    }
+
+    // 入力文字列をURLまたは検索クエリに変換
+    function formatUrl(input) {
+      let url = input.trim();
+      if (!url.includes('.') || url.includes(' ')) {
+        return 'https://google.com' + encodeURIComponent(url);
+      }
+      if (!url.startsWith('http://') && !url.startsWith('https://')) {
+        url = 'https://' + url;
+      }
+      return url;
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      status.textContent = '接続中...';
+      await registerSW();
+      const targetUrl = formatUrl(address.value);
+      // 暗号化（XOR）してプロキシ用パスへ遷移
+      location.href = __uv$config.prefix + __uv$config.encodeUrl(targetUrl);
+    });
+
+    // ページ読み込み時に事前登録
+    window.addEventListener('load', registerSW);
+  </script>
+</body>
+</html>
