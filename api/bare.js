@@ -6,14 +6,15 @@ export const config = {
 
 export default async function handler(req, res) {
   const urlObj = new URL(req.url, `http://${req.headers.host}`);
-  const subPath = urlObj.pathname.replace(/^\/api\/bare\/?/, '');
-  const targetUrl = 'https://shukj.onrender.com/' + subPath + urlObj.search;
+  const subPath = urlObj.searchParams.get('path') || '';
+  urlObj.searchParams.delete('path');
 
-  // ★ URLに ?debug=1 がついていたら、転送せずに中身を画面に表示して検証する
+  const queryString = urlObj.searchParams.toString();
+  const targetUrl = 'https://shukj.onrender.com/' + subPath + (queryString ? '?' + queryString : '');
+
   if (urlObj.searchParams.get('debug') === '1') {
     return res.status(200).json({
       received_req_url: req.url,
-      parsed_pathname: urlObj.pathname,
       extracted_subPath: subPath,
       final_targetUrl: targetUrl,
     });
