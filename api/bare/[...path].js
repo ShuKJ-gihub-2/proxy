@@ -5,8 +5,7 @@ export const config = {
 };
 
 export default async function handler(req, res) {
-  // /api/bare/ より後ろのパスを取り出す
-  const subPath = req.url.replace(/^\/api\/bare\/?/, '');
+  const subPath = req.url.replace(/^\/api\/bare\/?/, '').replace(/^root$/, '');
   const targetUrl = 'https://shukj.onrender.com/' + subPath;
 
   const headers = { ...req.headers };
