@@ -183,9 +183,10 @@
     }
 
     async function initProxy() {
-        if ((await connection.getTransport()) !== '/bclient/index.mjs') {
-          await connection.setTransport('/bclient/index.mjs', [bareUrl]);
-        }
+      if (!('serviceWorker' in navigator)) {
+        status.textContent = 'エラー: Service Worker非対応ブラウザです';
+        return;
+      }
       try {
         await navigator.serviceWorker.register('/sw.js', {
           scope: __uv$config.prefix
@@ -194,7 +195,7 @@
         if ((await connection.getTransport()) !== '/bareas/index.mjs') {
           await connection.setTransport('/bareas/index.mjs', [bareUrl]);
         }
-        status.textContent = '準備完了（仮想ブラウザ・Vercel中継モード）';
+        status.textContent = '準備完了（仮想ブラウザ・Vercel単独モード）';
       } catch (err) {
         status.textContent = '初期化エラー: ' + err.message;
       }
