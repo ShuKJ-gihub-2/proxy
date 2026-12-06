@@ -10,7 +10,7 @@ export default async function handler(req, res) {
   urlObj.searchParams.delete('path');
 
   const queryString = urlObj.searchParams.toString();
-  const targetUrl = 'https://' + 'https://onrender.com' + subPath + (queryString ? '?' + queryString : '');
+  const targetUrl = 'https://shukj.onrender.com/' + subPath + (queryString ? '?' + queryString : '');
 
   const headers = { ...req.headers };
   delete headers.host;
