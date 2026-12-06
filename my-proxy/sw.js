@@ -1,9 +1,10 @@
-importScripts('https://unpkg.com');
-importScripts('/uv.config.js');
-importScripts('https://unpkg.com');
-
-const sw = new UVServiceWorker();
-
-self.addEventListener('fetch', (event) => {
-  event.respondWith(sw.fetch(event));
-});
+self.__uv$config = {
+  prefix: '/service/',
+  bare: 'https://onrender.com',
+  encodeUrl: Ultraviolet.codec.xor.encode,
+  decodeUrl: Ultraviolet.codec.xor.decode,
+  handler: 'https://unpkg.com',
+  bundle: 'https://unpkg.com',
+  config: '/uv.config.js',
+  sw: 'https://unpkg.com',
+};
