@@ -60,7 +60,7 @@
         await navigator.serviceWorker.register('/sw.js', {
           scope: __uv$config.prefix
         });
-        const bareUrl = 'https://shukj.onrender.com';
+        const bareUrl = 'https://shukj.onrender.com/';
         await connection.setTransport('/bareas/index.mjs', [bareUrl]);
         status.textContent = '準備完了（HTTPS通信有効）';
       } catch (err) {
