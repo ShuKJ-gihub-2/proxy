@@ -5,7 +5,8 @@ importScripts('/uv/uv.sw.js');
 
 const sw = new UVServiceWorker();
 
-const BLOCKED_DESTINATIONS = new Set(['font', 'media', 'manifest']);
+// 画像('image')もブロックしてCPU・メモリ負荷とフリーズを防止する
+const BLOCKED_DESTINATIONS = new Set(['image', 'font', 'media', 'manifest']);
 
 const BLOCKED_DOMAINS = [
   'doubleclick.net',
@@ -17,7 +18,8 @@ const BLOCKED_DOMAINS = [
   'scorecardresearch.com',
   'criteo.com',
   'amazon-adsystem.com',
-  'ads-twitter.com'
+  'ads-twitter.com',
+  'sentry.io'
 ];
 
 self.addEventListener('fetch', (event) => {
@@ -33,7 +35,6 @@ self.addEventListener('fetch', (event) => {
 
     const encodedPart = url.split(__uv$config.prefix)[1];
 
-    // ★ 未暗号化のチャンクJS/CSS（MiniStream-xxx.js 等）が来たら /assets/ 補完＋正規URLへ302リダイレクト
     if (encodedPart && !encodedPart.startsWith('hvtrs') && !encodedPart.startsWith('http')) {
       try {
         const ref = event.request.referrer;
@@ -41,8 +42,6 @@ self.addEventListener('fetch', (event) => {
           const refEncoded = ref.split(__uv$config.prefix)[1];
           const refDecoded = __uv$config.decodeUrl(refEncoded);
           const originUrl = new URL(refDecoded).origin;
-
-          // すでにパスが含まれていればそのまま、ファイル名のみなら /assets/ を補完
           const targetPath = encodedPart.includes('/') ? '/' + encodedPart : '/assets/' + encodedPart;
           const resolvedUrl = originUrl + targetPath;
           const fixedProxyUrl = self.location.origin + __uv$config.prefix + __uv$config.encodeUrl(resolvedUrl);
