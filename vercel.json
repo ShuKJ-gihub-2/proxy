@@ -2,8 +2,16 @@
   "buildCommand": "npm run build",
   "rewrites": [
     {
+      "source": "/api/bare",
+      "destination": "/api/bare?path="
+    },
+    {
+      "source": "/api/bare/",
+      "destination": "/api/bare?path="
+    },
+    {
       "source": "/api/bare/:path*",
-      "destination": "/api/bare/[...path]"
+      "destination": "/api/bare?path=:path*"
     }
   ],
   "headers": [
