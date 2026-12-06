@@ -27,7 +27,7 @@ export default async function handler(req, res) {
       headers: headers,
       body: ['GET', 'HEAD'].includes(req.method) ? undefined : req,
       duplex: 'half',
-      signal: AbortSignal.timeout(8000), // ★ 8秒以上詰まった通信は切り捨てて次のページを優先する
+      signal: AbortSignal.timeout(25000), // ★ 8秒以上詰まった通信は切り捨てて次のページを優先する
     });
 
     res.status(response.status);
