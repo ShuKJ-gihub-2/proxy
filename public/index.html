@@ -254,7 +254,6 @@
       status.textContent = '準備完了（仮想ブラウザ・Vercel中継モード）';
     });
 
-    // iframe内のページ読み込み完了でぐるぐるを停止し、アドレスバーを更新
     proxyFrame.addEventListener('load', () => {
       stopLoading();
       try {
@@ -263,11 +262,6 @@
           const encoded = currentPath.slice(__uv$config.prefix.length);
           barInput.value = __uv$config.decodeUrl(encoded);
         }
-        // iframe内のページ遷移開始時にもスピナーを回す
-        proxyFrame.contentWindow.addEventListener('beforeunload', () => {
-          barSpinner.classList.add('active');
-          progressBar.classList.add('loading');
-        });
       } catch (e) {}
     });
 
