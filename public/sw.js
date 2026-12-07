@@ -26,10 +26,8 @@ importScripts('/scram/scramjet.all.js');
 const { ScramjetServiceWorker } = $scramjetLoadWorker();
 const scramjet = new ScramjetServiceWorker();
 
-// ★ 広告ブロックの初期状態（初期は true = オン）
 let adblockEnabled = true;
 
-// ブロック対象の広告・トラッカーキーワード一覧
 const AD_KEYWORDS = [
   'doubleclick.net',
   'googlesyndication.com',
@@ -51,12 +49,10 @@ const AD_KEYWORDS = [
   'ads-twitter.com',
   'https://facebook.com',
   'connect.facebook.net',
-  'ad-delivery',
+  'pubfig.min.js',
   'popads.net',
   'popcash.net',
   'exoclick.com',
-  'juicyads.com',
-  'trafficjunky.com',
   'microad.jp',
   'i-mobile.co.jp',
   'nend.net',
@@ -69,7 +65,6 @@ const AD_KEYWORDS = [
   'uzou.jp'
 ];
 
-// index.html からの ON/OFF 切り替えメッセージを受け取る
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SET_ADBLOCK') {
     adblockEnabled = Boolean(event.data.enabled);
@@ -81,11 +76,11 @@ self.addEventListener('fetch', (event) => {
     (async () => {
       await scramjet.loadConfig();
       if (scramjet.route(event)) {
-        // 広告ブロックが ON の場合、URLに広告ドメインが含まれていれば即遮断
         if (adblockEnabled) {
           const decodedUrl = decodeURIComponent(event.request.url).toLowerCase();
           if (AD_KEYWORDS.some((kw) => decodedUrl.includes(kw))) {
-            return new Response('', { status: 204, statusText: 'Blocked by AdBlock' });
+            // ★ 第1引数を '' から null に修正（TypeErrorの根絶）
+            return new Response(null, { status: 204, statusText: 'Blocked by AdBlock' });
           }
         }
         return scramjet.fetch(event);
