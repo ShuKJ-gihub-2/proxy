@@ -240,6 +240,27 @@
       stopLoading();
       updateAdblockUI();
       try {
+        const doc = proxyFrame.contentDocument;
+        if (doc && isAdblockOn) {
+          const style = doc.createElement('style');
+          style.textContent = `
+            ins.adsbygoogle,
+            iframe[src*="doubleclick.net"],
+            iframe[src*="googlesyndication.com"],
+            iframe[id^="google_ads_"],
+            div[id^="div-gpt-ad"],
+            div[id^="google_ads_"],
+            .adsbygoogle,
+            [class*="ad-banner"],
+            [class*="ad-container"] {
+              display: none !important;
+              height: 0 !important;
+              width: 0 !important;
+              overflow: hidden !important;
+            }
+          `;
+          (doc.head || doc.documentElement).appendChild(style);
+        }
         const decoded = scramjet.decodeUrl(proxyFrame.contentWindow.location.href);
         if (decoded) barInput.value = decoded;
       } catch (e) {}
