@@ -25,6 +25,14 @@
       display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .nav-btn:hover { background: #3a3a3a; color: #fff; }
+    #adblock-btn {
+      background: #1b5e20; color: #a5d6a7; border: 1px solid #4caf50; border-radius: 6px;
+      padding: 0 10px; height: 32px; font-size: 0.8rem; font-weight: bold; cursor: pointer;
+      white-space: nowrap; flex-shrink: 0; transition: all 0.2s;
+    }
+    #adblock-btn.off {
+      background: #2a2a2a; color: #888; border-color: #444;
+    }
     #bar-form { display: flex; flex: 1; gap: 6px; align-items: center; }
     #bar-input {
       flex: 1; padding: 6px 14px; border-radius: 16px; border: 1px solid #3a3a3a;
@@ -73,6 +81,7 @@
     <button class="nav-btn" id="btn-forward" title="進む">→</button>
     <button class="nav-btn" id="btn-reload" title="再読み込み">↻</button>
     <button class="nav-btn" id="btn-home" title="ホーム">⌂</button>
+    <button id="adblock-btn" title="クリックで広告ブロックON/OFF切替">🛡️ 広告ブロック: ON</button>
     <div class="spinner" id="bar-spinner"></div>
     <form id="bar-form">
       <input id="bar-input" type="text" placeholder="URLを入力 または 検索ワード..." />
@@ -105,6 +114,41 @@
     const status = document.getElementById('status');
     const barSpinner = document.getElementById('bar-spinner');
     const progressBar = document.getElementById('progress-bar');
+    const adblockBtn = document.getElementById('adblock-btn');
+
+    // ★ 初期状態は true (ON)。前回保存した設定があれば復元
+    let isAdblockOn = localStorage.getItem('adblock_enabled') !== 'false';
+
+    function updateAdblockUI() {
+      if (isAdblockOn) {
+        adblockBtn.textContent = '🛡️ 広告ブロック: ON';
+        adblockBtn.classList.remove('off');
+      } else {
+        adblockBtn.textContent = '🛡️ 広告ブロック: OFF';
+        adblockBtn.classList.add('off');
+      }
+      if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.controller.postMessage({
+          type: 'SET_ADBLOCK',
+          enabled: isAdblockOn
+        });
+      }
+    }
+
+    adblockBtn.addEventListener('click', () => {
+      isAdblockOn = !isAdblockOn;
+      localStorage.setItem('adblock_enabled', String(isAdblockOn));
+      updateAdblockUI();
+      // サイト表示中なら即座に再読み込みして反映
+      if (proxyFrame.style.display === 'block') {
+        try {
+          startLoading();
+          proxyFrame.contentWindow.location.reload();
+        } catch (e) {
+          stopLoading();
+        }
+      }
+    });
 
     const connection = new BareMux.BareMuxConnection('/bare-worker.js');
     const { ScramjetController } = $scramjetLoadController();
@@ -142,7 +186,8 @@
         if ((await connection.getTransport()) !== '/bareas/index.mjs') {
           await connection.setTransport('/bareas/index.mjs', [bareUrl]);
         }
-        status.textContent = '準備完了（次世代Scramjetエンジン稼働中）';
+        updateAdblockUI();
+        status.textContent = '準備完了（Scramjet ＋ 広告ブロック搭載）';
       } catch (err) {
         status.textContent = '初期化エラー: ' + err.message;
       }
@@ -193,12 +238,14 @@
 
     proxyFrame.addEventListener('load', () => {
       stopLoading();
+      updateAdblockUI();
       try {
         const decoded = scramjet.decodeUrl(proxyFrame.contentWindow.location.href);
         if (decoded) barInput.value = decoded;
       } catch (e) {}
     });
 
+    updateAdblockUI();
     window.addEventListener('load', initProxy);
   </script>
 </body>
