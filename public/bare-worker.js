@@ -13,7 +13,7 @@ const OrigWebSocket = self.WebSocket;
 self.WebSocket = function(url, protocols) {
   let target = String(url);
   if (target.includes('/api/bare/')) {
-    target = target.replace(/^wss?:\/\/[^/]+\/api\/bare\//, 'wss://https://shukj.onrender.com/');
+    target = target.replace(/^wss?:\/\/[^/]+\/api\/bare\//, 'wss://shukj.onrender.com/');
   }
   return protocols ? new OrigWebSocket(target, protocols) : new OrigWebSocket(target);
 };
